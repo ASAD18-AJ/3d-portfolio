@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test:admin": "node --test tests/admin/browser.test.mjs tests/admin/contracts.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -34,6 +35,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.22",
     "globals": "^16.4.0",
+    "playwright-core": "^1.65.1",
     "vite": "^7.1.7"
   }
 }
