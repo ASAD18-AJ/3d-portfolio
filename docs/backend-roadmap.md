@@ -1,0 +1,16 @@
+# Backend roadmap
+
+Phases 1, 2, 2.1 and 3 are implemented. Phase 1 supplies the isolated backend foundation. Phase 2 supplies content models, public reads and conservative migration. Phase 2.1 supplies guarded Atlas development previews and apply support. Phase 3 adds owner sessions, protected content APIs and contact and inbox management. The Phase 4 dashboard uses those APIs at `/admin`. The public frontend still uses static content.
+
+The approved [architecture](portfolio-cms-architecture.md) remains the baseline. Later phases require the owner's approval before work begins.
+
+Phase 2.1 adds [safe Atlas development seeding](backend-phase2.1-atlas-seeding.md): an explicitly selected separate secret, read-only previews, exact development database confirmation, and unchanged insert-only migration behavior. Phase 3 verification used only disposable MongoDB; neither real Atlas database was connected to or modified.
+
+1. **Phase 2 — Complete:** schemas, indexes, Zod validation, publication predicates, public GET APIs, internal versioned content services, and a dry-run-by-default insert-only migration. Stable identities and unique indexes prevent duplication; existing records are always skipped rather than upsert-updated. Hidden status, paths, model metadata, ordering, and showcase mappings are preserved. All imported content remains draft/pending; testimonials remain unverified. See [the implementation report](backend-phase2.md) and [review queue](content-migration-review.md).
+2. **Phase 3 — Complete:** guarded disposable-local owner bootstrap, single-owner MongoDB-backed opaque sessions, secure HttpOnly cookies, CSRF defenses, protected versioned CMS APIs, abuse controls, and durable contact storage with SMTP notification status/manual retry. No public registration. See [the Phase 3 report](backend-phase3.md) for actual tests and operational limitations, including separately authorized real-database owner provisioning.
+3. **Phase 4 — Admin dashboard:** separate React admin entry, owner sign-in, protected CMS editing and review, and inbox management. Asset fields accept existing paths. Managed uploads require a backend storage API and fall outside the approved dashboard scope. [Phase 4 report](backend-phase4.md)
+4. **Phase 5 — Public frontend integration:** load approved content, preserve GSAP/Three.js behavior, validate showcase placement, add loading/error/empty states and blog routing, and manage the résumé. Make frontend changes only after approval.
+5. **Phase 6 — Blog and analytics:** sanitized Markdown editing/publishing, privacy-preserving aggregates and retention, SEO metadata/sitemap, and an explicit prerendering or indexing strategy for the Vite SPA.
+6. **Phase 7 — Production:** end-to-end validation, HTTPS and same-origin reverse proxy, explicit proxy trust, distributed rate limiting if needed, deployment/rollback, monitoring, backups, restore verification, and final security review.
+
+Phases 5–7 require separate approval. Real Atlas owner provisioning, deployed HTTPS and proxy checks, SMTP verification and shared rate limits for multiple instances remain operational work. Before public frontend integration, approve three distinct professional showcase slots or design a fallback for missing published content.
