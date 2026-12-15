@@ -12,8 +12,7 @@ function conflict(error) {
 }
 
 // Controllers must require the active owner and session-bound CSRF before writes.
-export function createAdminContentService(kind, repository) {
-  const definition = contentDefinitions[kind];
+export function createAdminContentService(kind, repository, definition = contentDefinitions[kind]) {
   if (!definition) throw new TypeError('Unknown content kind.');
 
   async function load(id, options) {
@@ -65,6 +64,7 @@ export function createAdminContentService(kind, repository) {
     async approve(id, options) {
       const { version, resolvedFlags } = parseInput(approvalInput, options);
       const record = await load(id, { version });
+      definition.checkTransition?.('approve', record);
       const remaining = record.reviewFlags.filter((flag) => !resolvedFlags.includes(flag));
       if (remaining.length || (kind === 'projects' && (record.contentNote || record.projectLink === '#'))
         || (kind === 'testimonials' && record.verificationStatus !== 'verified')) {
@@ -74,13 +74,18 @@ export function createAdminContentService(kind, repository) {
     },
     async publish(id, options) {
       const record = await load(id, options);
+      definition.checkTransition?.('publish', record);
       if (record.reviewStatus !== 'approved' || record.reviewFlags.length || record.hidden
         || (kind === 'testimonials' && record.verificationStatus !== 'verified')) {
         throw new ApiError(409, 'REVIEW_REQUIRED', 'Content must be approved, visible, and verified where required.');
       }
-      return save(record, { status: 'published' });
+      return save(record, { ...definition.publicationFields?.(record), status: 'published' });
     },
-    async unpublish(id, options) { return save(await load(id, options), { status: 'draft', reviewStatus: 'pending' }); },
+    async unpublish(id, options) {
+      const record = await load(id, options);
+      definition.checkTransition?.('unpublish', record);
+      return save(record, { status: 'draft', reviewStatus: 'pending' });
+    },
     async reorder(id, sortOrder, options) { return service.update(id, { sortOrder: parseInput(order, sortOrder) }, options); },
     async archive(id, options) { return save(await load(id, options), { isDeleted: true, status: 'draft', reviewStatus: 'pending' }); },
   };

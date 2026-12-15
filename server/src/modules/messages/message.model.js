@@ -13,5 +13,6 @@ export function messageModel(connection) {
   schema.index({ status: 1, createdAt: -1, _id: -1 });
   schema.index({ notificationStatus: 1, createdAt: -1, _id: -1 });
   schema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  schema.index({ createdAt: 1 });
   return connection.models.PortfolioMessage ?? connection.model('PortfolioMessage', schema, 'messages');
 }

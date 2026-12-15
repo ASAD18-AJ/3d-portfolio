@@ -17,8 +17,8 @@ export function authRoutes({ auth, config }) {
       await regenerateSession(req);
       req.session.csrfToken = newCsrfToken();
       req.session.absoluteExpiresAt = auth.clock() + config.SESSION_ABSOLUTE_HOURS * 3_600_000;
+      await saveSession(req);
     }
-    await saveSession(req);
     res.json({ success: true, data: { csrfToken: req.session.csrfToken } });
   });
   router.post('/login', routeRateLimit(config.LOGIN_RATE_LIMIT_MAX, 'LOGIN_RATE_LIMITED'), csrf, async (req, res) => {
