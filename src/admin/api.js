@@ -6,7 +6,7 @@ export class ApiError extends Error {
 }
 
 export function apiBase(origin, localOrigin, development) {
-  if (!origin) return development ? `${new URL(localOrigin).protocol}//${new URL(localOrigin).hostname}:3001/api/v1/admin` : '/api/v1/admin'
+  if (!origin) return development ? `${new URL(localOrigin).protocol}//${new URL(localOrigin).hostname}:3000/api/v1/admin` : '/api/v1/admin'
   let url
   try { url = new URL(origin) } catch { throw new ApiError('Set VITE_ADMIN_API_ORIGIN to an HTTP(S) origin.') }
   if (url.origin !== origin || !['https:', 'http:'].includes(url.protocol) || (!development && url.protocol !== 'https:')) {
