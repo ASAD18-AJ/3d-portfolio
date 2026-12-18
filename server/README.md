@@ -26,7 +26,7 @@ In PowerShell, use `if (!(Test-Path .env)) { Copy-Item .env.example .env }` in p
 | Key | Requirement |
 | --- | --- |
 | `NODE_ENV` | `development`, `test`, or `production`; default `development` |
-| `PORT` | Integer 1–65535; default `3001` |
+| `PORT` | Integer 1–65535; default `3000` |
 | `MONGODB_URI` | Required MongoDB connection string; parsed by the MongoDB driver without connecting during validation |
 | `CORS_ORIGIN` | Required comma-separated list of exact HTTP(S) origins, without paths, credentials, wildcards, or trailing slashes |
 | `LOG_LEVEL` | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, or `silent`; default `info` |
@@ -55,17 +55,17 @@ Projects accept `category=professional|independent`, `page=1..1000` (default 1),
 Public predicates require `published`, `approved`, visible, non-deleted records and an empty review-flag list. Testimonials additionally require `verified`; projects with unresolved content notes are excluded. A missing or nonpublic slug returns the same 404. Public DTOs expose a string `id` and allowlisted content fields, excluding source IDs/keys, moderation data, version keys, legacy CSS and private metadata. Settings also use nested field allowlists.
 
 ```sh
-curl -i http://localhost:3001/api/v1/health
-curl -i http://localhost:3001/api/v1/ready
-curl -i "http://localhost:3001/api/v1/projects?category=professional&page=1&limit=12"
-curl -i http://localhost:3001/api/v1/projects/innovoraai
-curl -i http://localhost:3001/api/v1/experiences
-curl -i http://localhost:3001/api/v1/skills
-curl -i http://localhost:3001/api/v1/testimonials
-curl -i http://localhost:3001/api/v1/site-settings
-curl -i -H "Origin: http://localhost:5173" http://localhost:3001/api/v1/health
-curl -i http://localhost:3001/api/v1/missing
-curl -i -X POST -H "Content-Type: application/json" --data '{' http://localhost:3001/api/v1/missing
+curl -i http://localhost:3000/api/v1/health
+curl -i http://localhost:3000/api/v1/ready
+curl -i "http://localhost:3000/api/v1/projects?category=professional&page=1&limit=12"
+curl -i http://localhost:3000/api/v1/projects/innovoraai
+curl -i http://localhost:3000/api/v1/experiences
+curl -i http://localhost:3000/api/v1/skills
+curl -i http://localhost:3000/api/v1/testimonials
+curl -i http://localhost:3000/api/v1/site-settings
+curl -i -H "Origin: http://localhost:5173" http://localhost:3000/api/v1/health
+curl -i http://localhost:3000/api/v1/missing
+curl -i -X POST -H "Content-Type: application/json" --data '{' http://localhost:3000/api/v1/missing
 ```
 
 On Windows PowerShell, use `curl.exe` if `curl` is an alias. The final example deliberately sends malformed JSON and returns 400 before routing; it does not implement a submission endpoint.
