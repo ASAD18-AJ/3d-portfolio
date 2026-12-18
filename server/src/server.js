@@ -39,6 +39,8 @@ export async function startServer({ config, logger, database, contentRepository,
   } catch (error) {
     await database.disconnect().catch(() => {});
     if (error instanceof ConfigurationError) throw error;
+    // Keep driver and startup details outside the error returned to callers.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error('Startup failed. Verify MongoDB availability and that PORT is available.');
   }
 
