@@ -5,24 +5,20 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { professionalWork } from "../constants";
 import TitleHeader from "../components/TitleHeader";
+import { ContentState, SafeImage } from "../components/PublicContent";
+import { showcaseView } from "../public-api/content";
+import { projectLinkClick } from "../public-api/engagement";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ShowcaseSection = () => {
-  const [primary, recruitment, crm] = professionalWork;
+const ShowcaseSection = ({ resource }) => {
+  const projects = resource ? resource.data : professionalWork;
+  const { slots: [primary, ...secondary], overflow } = showcaseView(projects ?? []);
   const sectionRef = useRef(null);
-  const project1Ref = useRef(null);
-  const project2Ref = useRef(null);
-  const project3Ref = useRef(null);
 
   useGSAP(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const projects = [
-      project1Ref.current,
-      project2Ref.current,
-      project3Ref.current,
-    ];
-    projects.forEach((card, index) => {
+    gsap.utils.toArray('[data-showcase-card]', sectionRef.current).forEach((card, index) => {
       gsap.fromTo(
         card,
         {
@@ -46,20 +42,21 @@ const ShowcaseSection = () => {
       { opacity: 0 },
       { opacity: 1, duration: 1.5 }
     );
-  }, []);
+  }, { scope: sectionRef, dependencies: [projects], revertOnUpdate: true });
   return (
     <div id="work" ref={sectionRef} className="app-showcase">
       <div className="w-full">
         <TitleHeader title="Professional Work" />
-        <div className="showcaselayout mt-16">
-          <div className="first-project-wrapper" ref={project1Ref}>
-            <div className="image-wrapper">
-              <img src={primary.imagePath} alt={`${primary.title} application screenshot`} className="!object-contain" />
+        <ContentState resource={resource} label="professional projects" empty={!projects?.length && "No professional projects have been published yet."} />
+        {projects?.length > 0 && <div className="showcaselayout mt-16">
+          {primary && <div className="first-project-wrapper" data-showcase-card data-position="primary">
+            <div className={`image-wrapper ${primary.presentationVariant === 'cream' ? 'bg-[#ffefdb]' : ''}`}>
+              <SafeImage src={primary.imagePath} alt={`${primary.title} application screenshot`} className="!object-contain" />
             </div>
             <div className="text-content">
               <h2>{primary.title}</h2>
               <p className="text-white-50 md:text-xl">{primary.description}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4" aria-label="InnovoraAI development areas">
+              {resource ? <ProjectNotes project={primary} /> : <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4" aria-label="InnovoraAI development areas">
                 {[
                   { title: "Frontend", detail: "React → Next.js", path: "M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01" },
                   { title: "Authentication", detail: "JWT & protected routes", path: "M12 3 4 6v6c0 4 8 9 8 9s8-5 8-9V6l-8-3ZM8 12l3 3 5-6" },
@@ -75,30 +72,42 @@ const ShowcaseSection = () => {
                     </div>
                   </div>
                 ))}
-              </div>
+              </div>}
             </div>
-          </div>
+          </div>}
 
-          <div className="project-list-wrapper overflow-hidden">
-            <div className="project" ref={project2Ref}>
-              <div className="image-wrapper bg-[#ffefdb]">
-                <img src={recruitment.imagePath} alt={`${recruitment.title} recruitment application screenshot`} />
-              </div>
-              <h2>{recruitment.title}</h2>
-              <p className="text-white-50 mt-3">{recruitment.description}</p>
-            </div>
-            <div className="project" ref={project3Ref}>
-              <div className="image-wrapper bg-[#ffefdb]">
-                <img src={crm.imagePath} alt={`${crm.title} application screenshot`} />
-              </div>
-              <h2>{crm.title}</h2>
-              <p className="text-white-50 mt-3">{crm.description}</p>
-            </div>
-          </div>
-        </div>
+          {secondary.some(Boolean) && <div className="project-list-wrapper overflow-hidden">
+            {secondary.map((project, index) => project && <ShowcaseCard key={project.id} project={project} position={index === 0 ? 'secondary' : 'tertiary'} notes={!!resource} />)}
+          </div>}
+        </div>}
+        {overflow.length > 0 && <div className="mt-12 grid-2-cols public-showcase-overflow">
+          {overflow.map((project) => <ShowcaseCard key={project.id} project={project} notes />)}
+        </div>}
       </div>
     </div>
   );
 };
+
+function ShowcaseCard({ project, position, notes }) {
+  return <article className="project" data-showcase-card data-position={position}>
+    <div className={`image-wrapper ${project.presentationVariant === 'dark' ? 'bg-black-100' : 'bg-[#ffefdb]'}`}>
+      <SafeImage src={project.imagePath} alt={`${project.title} application screenshot`} />
+    </div>
+    <h2>{project.title}</h2>
+    <p className="text-white-50 mt-3">{project.description}</p>
+    {notes && <ProjectNotes project={project} />}
+  </article>;
+}
+
+function ProjectNotes({ project }) {
+  return <>
+    {project.caption && <p className="mt-3 text-blue-50">{project.caption}</p>}
+    {(project.mark || project.tags.length > 0) && <ul className="mt-3 flex flex-wrap gap-2 text-sm text-white-50">
+      {[project.mark, ...project.tags].filter(Boolean).map((tag, index) =>
+        <li key={`${tag}-${index}`} className="card-border rounded-lg px-3 py-1">{tag}</li>)}
+    </ul>}
+    {project.projectLink && <a href={project.projectLink} target="_blank" rel="noopener noreferrer" onClick={() => projectLinkClick(project.slug)} className="mt-3 inline-block text-white-50 underline">Live demo</a>}
+  </>;
+}
 
 export default ShowcaseSection;
