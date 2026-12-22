@@ -1,0 +1,26 @@
+[Unit]
+Description=Portfolio CMS API
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+WorkingDirectory=/srv/portfolio/current/server
+# Use the installed Node.js 24 LTS absolute path.
+ExecStart=/usr/local/bin/node /srv/portfolio/current/server/src/server.js
+EnvironmentFile=/etc/portfolio/backend.env
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

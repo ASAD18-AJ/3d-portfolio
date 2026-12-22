@@ -63,7 +63,7 @@ function isMongoUri(value) {
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.string().regex(/^\d+$/).pipe(z.coerce.number().int().min(1).max(65535)).default(3001),
+  PORT: z.string().regex(/^\d+$/).pipe(z.coerce.number().int().min(1).max(65535)).default(3000),
   BIND_HOST: optional(z.enum(['127.0.0.1', '::1', '0.0.0.0'])),
   MONGODB_URI: z.string().trim().refine(isMongoUri),
   MONGODB_EXPECTED_DATABASE: optional(z.string().regex(/^[A-Za-z0-9_-]{1,63}$/)),
@@ -136,12 +136,18 @@ export function validateDatabaseTarget(config) {
 
   // A driver can fall back to a database when no path was specified.
   const hasDatabasePath = /^mongodb(?:\+srv)?:\/\/[^/?]+\/[^/?]+(?:\?|$)/.test(config.MONGODB_URI);
-  const options = new mongoose.mongo.MongoClient(config.MONGODB_URI).options;
+  let options;
+  try {
+    options = new mongoose.mongo.MongoClient(config.MONGODB_URI).options;
+  } catch {
+    throw new ConfigurationError('MONGODB_URI is invalid.');
+  }
   if (!hasDatabasePath || options.dbName !== config.MONGODB_EXPECTED_DATABASE) {
     throw new ConfigurationError('MONGODB_URI must explicitly select MONGODB_EXPECTED_DATABASE.');
   }
-  if (config.NODE_ENV === 'production' && (options.tlsInsecure || options.tlsAllowInvalidCertificates
-      || options.tlsAllowInvalidHostnames || (config.MONGODB_URI.startsWith('mongodb+srv://') && !options.tls))) {
-    throw new ConfigurationError('Production MongoDB connections must verify TLS certificates and hostnames. SRV requires TLS.');
+  // The driver translates some URI flags into Node TLS options during parsing.
+  if (config.NODE_ENV === 'production' && (!options.tls || options.rejectUnauthorized === false
+      || options.checkServerIdentity || options.tlsInsecure)) {
+    throw new ConfigurationError('Production MongoDB connections require TLS with certificate and hostname verification.');
   }
 }

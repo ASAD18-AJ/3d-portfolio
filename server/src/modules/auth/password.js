@@ -6,7 +6,7 @@ import { ApiError } from '../../utils/ApiError.js';
 import { parseInput } from '../shared/validation.js';
 
 export const emailInput = z.string().trim().toLowerCase().pipe(z.email().max(254));
-export const passwordInput = z.string().min(15).max(72).refine((value) => value.trim().length >= 15 && Buffer.byteLength(value, 'utf8') <= 72);
+export const passwordInput = z.string().min(8).max(72).refine((value) => value.trim().length >= 8 && Buffer.byteLength(value, 'utf8') <= 72);
 export const loginInput = z.object({ email: emailInput, password: z.string().min(1).max(72).refine((value) => Buffer.byteLength(value, 'utf8') <= 72) }).strict();
 
 export function passwordTools(cost) {
