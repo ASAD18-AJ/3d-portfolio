@@ -8,22 +8,23 @@
     "build": "vite build",
     "lint": "eslint .",
     "test:admin": "node --test tests/admin/browser.test.mjs tests/admin/contracts.test.mjs",
+    "test:public": "node --test tests/public/browser.test.mjs tests/public/contracts.test.mjs",
+    "test:phase6": "node --test tests/phase6/browser.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
     "@gsap/react": "^2.1.2",
     "@react-three/drei": "^10.7.6",
     "@react-three/fiber": "^9.4.0",
     "@react-three/postprocessing": "^3.0.4",
-    "@tailwindcss/vite": "^4.1.14",
-    "gltfjsx": "^6.5.3",
+    "@tailwindcss/vite": "^4.3.5",
     "gsap": "^3.13.0",
     "react": "^19.1.1",
     "react-countup": "^6.5.3",
     "react-dom": "^19.1.1",
+    "react-markdown": "^10.1.0",
     "react-responsive": "^10.0.1",
-    "tailwindcss": "^4.1.14",
+    "tailwindcss": "^4.3.5",
     "three": "^0.180.0"
   },
   "devDependencies": {

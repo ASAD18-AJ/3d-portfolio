@@ -1,6 +1,6 @@
 import React, { useRef } from 'react'
 
-const GlowCard = ({card, children, index}) => {
+const GlowCard = ({card, children, index, stars = true}) => {
     const cardRefs = useRef([]);
 
     const handleMouseMove = (index) => (e) => {
@@ -20,7 +20,7 @@ const GlowCard = ({card, children, index}) => {
   return (
     <div ref={(el) => (cardRefs.current[index] = el)} onMouseMove={handleMouseMove(index)} className='card card-border timeline-card rounded-xl p-10 mb-5 break-inside-avoid-column'>
         <div className="glow" />
-        {card.company ? <p className="font-semibold text-xl mb-5">{card.company}</p> : <div className="flex items-center gap-1 mb-5">
+        {card.company ? <p className="font-semibold text-xl mb-5">{card.company}</p> : stars && <div className="flex items-center gap-1 mb-5">
             {Array.from({length: 5}, (_, i) => (
                 <img src="/images/star.png" key={i} alt="star" className='size-5' />
             ))}

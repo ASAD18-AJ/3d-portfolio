@@ -4,12 +4,17 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import TitleHeader from "../components/TitleHeader";
 import { allProjects } from "../constants";
+import { ContentState, SafeImage } from "../components/PublicContent";
+import { safeLink } from "../public-api/content";
+import { projectLinkClick } from "../public-api/engagement";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const AllProjects = () => {
+const legacyProjects = allProjects.filter((project) => !project.hidden && !project.contentNote);
+
+const AllProjects = ({ resource }) => {
   const sectionRef = useRef(null);
-  const projectsRef = useRef([]);
+  const projects = resource ? resource.data : legacyProjects;
 
   useGSAP(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -21,7 +26,7 @@ const AllProjects = () => {
     );
 
     // Animate each project card
-    projectsRef.current.forEach((card, index) => {
+    gsap.utils.toArray('.project-card', sectionRef.current).forEach((card, index) => {
       gsap.fromTo(
         card,
         {
@@ -40,7 +45,7 @@ const AllProjects = () => {
         }
       );
     });
-  }, []);
+  }, { scope: sectionRef, dependencies: [projects], revertOnUpdate: true });
 
   return (
     <section id="projects" className="flex-center section-padding">
@@ -50,35 +55,35 @@ const AllProjects = () => {
           sub="Personal projects & prototypes"
         />
 
-        <div className="mt-16 projects-grid">
-          {allProjects.filter(project => !project.hidden).map((project, index) => (
+        <ContentState resource={resource} label="independent projects" empty={!projects?.length && "No independent projects have been published yet."} />
+        {projects?.length > 0 && <div className="mt-16 projects-grid">
+          {projects.map((project) => (
             <div
               key={project.id}
-              ref={(el) => (projectsRef.current[index] = el)}
               className={`project-card group ${
                 project.featured ? "featured" : ""
               }`}
             >
-              <div className="project-image-wrapper">
-                <img
+              <div className={`project-image-wrapper ${project.presentationVariant === 'cream' ? 'bg-[#ffefdb]' : ''}`}>
+                <SafeImage
                   src={project.imagePath}
                   alt={project.title}
                   className="project-image"
                 />
                 <div className="project-overlay">
-                  {project.projectLink && project.projectLink !== "#" ? <a href={project.projectLink} target="_blank" rel="noopener noreferrer" className="view-btn" aria-label={`Open ${project.title} live demo`}>Live Demo</a> : <span className="view-btn">Live link unavailable</span>}
+                  {safeLink(project.projectLink) ? <a href={safeLink(project.projectLink)} target="_blank" rel="noopener noreferrer" onClick={() => projectLinkClick(project.slug)} className="view-btn" aria-label={`Open ${project.title} live demo`}>Live Demo</a> : <span className="view-btn">Live link unavailable</span>}
                 </div>
               </div>
 
               <div className="project-content">
                 <h3 className="project-title">{project.title}</h3>
                 <p className="text-sm md:text-base leading-relaxed text-white-50">
-                  {project.longDescription}
+                  {project.longDescription || project.description}
                 </p>
 
                 <div className="project-tags">
-                  {project.tags.map((tag) => (
-                    <span key={tag} className="tag">
+                  {project.tags.map((tag, index) => (
+                    <span key={`${tag}-${index}`} className="tag">
                       {tag}
                     </span>
                   ))}
@@ -86,7 +91,7 @@ const AllProjects = () => {
               </div>
             </div>
           ))}
-        </div>
+        </div>}
 
       </div>
     </section>

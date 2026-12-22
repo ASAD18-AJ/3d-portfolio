@@ -1,0 +1,10 @@
+{
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/admin/login", "destination": "/admin/index.html" },
+    { "source": "/admin/:path((?!index\\.html$).+)", "destination": "/admin/index.html" },
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/blog/:slug([a-z0-9]+(?:-[a-z0-9]+)*)", "destination": "/blog/index.html" }
+  ]
+}

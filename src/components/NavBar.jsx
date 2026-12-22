@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { navLinks } from '../constants'
 
-const NavBar = () => {
+const NavBar = ({ links = navLinks }) => {
     const [scrolled, setScrolled] = useState(false);
 
     useEffect(() => {
         const handleScroll = () => {
-            const isScrolled = window.scrollY>10;
-            setScrolled(true);
+            setScrolled(window.scrollY > 10);
         }
+        handleScroll();
         window.addEventListener('scroll', handleScroll);
         return () => window.removeEventListener('scroll', handleScroll);
     },[])
@@ -21,7 +21,7 @@ const NavBar = () => {
 
             <nav className='desktop'>
                 <ul>
-                    {navLinks.map(({link,name}) => (
+                    {links.map(({link,name}) => (
                         <li key={name} className='group'>
                             <a href={link}>
                                 <span>{name}</span>

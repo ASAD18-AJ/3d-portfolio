@@ -1,0 +1,12 @@
+.portfolio-markdown { color: inherit; line-height: 1.8; overflow-wrap: anywhere; }
+.portfolio-markdown > * + * { margin-top: 1rem; }
+.portfolio-markdown :is(h1, h2, h3, h4, h5, h6) { font-weight: 700; line-height: 1.3; }
+.portfolio-markdown :is(h1, h2) { font-size: 1.5rem; }
+.portfolio-markdown h3 { font-size: 1.25rem; }
+.portfolio-markdown ul { list-style: disc; padding-left: 1.5rem; }
+.portfolio-markdown ol { list-style: decimal; padding-left: 1.5rem; }
+.portfolio-markdown a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.portfolio-markdown code { font-family: ui-monospace, monospace; font-size: .92em; background: #232432; border-radius: .25rem; padding: .1em .25em; }
+.portfolio-markdown pre { background: #171822; border: 1px solid #373849; border-radius: .6rem; padding: 1rem; overflow: auto; }
+.portfolio-markdown pre code { background: transparent; padding: 0; }
+.portfolio-markdown blockquote { margin-inline: 0; border-left: 3px solid #839cb5; padding-left: 1rem; }

@@ -1,0 +1,137 @@
+{
+  "projects?category=professional&page=1&limit=50": {
+    "success": true,
+    "data": [
+      {
+        "id": "6b1d9d3b4c98097b556e0df2",
+        "title": "Fixture project",
+        "slug": "fixture-project",
+        "category": "professional",
+        "description": "Fixture description",
+        "tags": [
+          "Fixture"
+        ],
+        "imagePath": "/images/fav.png",
+        "showcaseSlot": "primary",
+        "presentationVariant": "cream",
+        "sortOrder": 0
+      }
+    ],
+    "meta": {
+      "page": 1,
+      "limit": 50,
+      "total": 1,
+      "totalPages": 1
+    }
+  },
+  "projects/fixture-project": {
+    "success": true,
+    "data": {
+      "id": "6b1d9d3b4c98097b556e0df2",
+      "title": "Fixture project",
+      "slug": "fixture-project",
+      "category": "professional",
+      "description": "Fixture description",
+      "tags": [
+        "Fixture"
+      ],
+      "imagePath": "/images/fav.png",
+      "showcaseSlot": "primary",
+      "presentationVariant": "cream",
+      "sortOrder": 0
+    }
+  },
+  "experiences": {
+    "success": true,
+    "data": [
+      {
+        "id": "6b1d9d3b4c98097b556e0df4",
+        "company": "Fixture company",
+        "title": "Fixture role",
+        "location": "Remote",
+        "dateDisplay": "2026",
+        "imgPath": "/images/fav.png",
+        "logoPath": "/images/fav.png",
+        "responsibilities": [
+          "Fixture responsibility"
+        ],
+        "sortOrder": 0
+      }
+    ]
+  },
+  "skills": {
+    "success": true,
+    "data": [
+      {
+        "id": "6b1d9d3b4c98097b556e0df5",
+        "name": "Fixture model",
+        "type": "model",
+        "modelPath": "/models/html-logo.glb",
+        "scale": 50,
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "sortOrder": 0
+      }
+    ]
+  },
+  "testimonials": {
+    "success": true,
+    "data": [
+      {
+        "id": "6b1d9d3b4c98097b556e0df6",
+        "name": "Fixture endorsement",
+        "review": "Fixture review",
+        "imgPath": "/images/fav.png",
+        "sortOrder": 0
+      }
+    ]
+  },
+  "site-settings": {
+    "success": true,
+    "data": {
+      "id": "6b1d9d3b4c98097b556e0df8",
+      "schemaVersion": 1,
+      "words": [],
+      "abilities": [],
+      "logoIconsList": [],
+      "counterItems": [],
+      "techStackImgs": [],
+      "socialImgs": [],
+      "navLinks": [],
+      "hero": {
+        "heading": "Fixture heading"
+      }
+    }
+  },
+  "projects/draft-fixture": {
+    "success": false,
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Project not found."
+    },
+    "requestId": "7bd10784-da11-4690-b377-db0a108dd3df"
+  },
+  "POST contact (202)": {
+    "success": true,
+    "data": {
+      "message": "Thank you. Your message has been received."
+    }
+  },
+  "POST contact (400)": {
+    "success": false,
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Input validation failed.",
+      "details": [
+        {
+          "field": "email",
+          "code": "invalid_format"
+        }
+      ]
+    },
+    "requestId": "7294927f-6756-46d5-a46f-8adae2a763fa"
+  }
+}

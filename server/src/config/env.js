@@ -8,7 +8,9 @@ import { isIP } from 'node:net';
 const rules = {
   NODE_ENV: 'must be development, test, or production',
   PORT: 'must be an integer between 1 and 65535',
+  BIND_HOST: 'must be 127.0.0.1, ::1, or 0.0.0.0',
   MONGODB_URI: 'must be a valid mongodb:// or mongodb+srv:// connection string',
+  MONGODB_EXPECTED_DATABASE: 'must be a database name with 1 to 63 ASCII letters, numbers, underscores, or hyphens',
   CORS_ORIGIN: 'must list exact HTTP(S) origins separated by commas (no wildcard, credentials, path, or trailing slash)',
   LOG_LEVEL: 'must be fatal, error, warn, info, debug, trace, or silent',
   SESSION_SECRET: 'must be a random base64url secret of at least 43 characters',
@@ -61,8 +63,10 @@ function isMongoUri(value) {
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.string().regex(/^\d+$/).pipe(z.coerce.number().int().min(1).max(65535)).default(3001),
+  PORT: z.string().regex(/^\d+$/).pipe(z.coerce.number().int().min(1).max(65535)).default(3000),
+  BIND_HOST: optional(z.enum(['127.0.0.1', '::1', '0.0.0.0'])),
   MONGODB_URI: z.string().trim().refine(isMongoUri),
+  MONGODB_EXPECTED_DATABASE: optional(z.string().regex(/^[A-Za-z0-9_-]{1,63}$/)),
   CORS_ORIGIN: z.string().transform((value) => value.split(',').map((origin) => origin.trim()))
     .pipe(z.array(z.string().refine(isOrigin)).min(1)),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -120,4 +124,30 @@ export function validateRuntimeConfig(config) {
     throw new ConfigurationError('Enabled email requires SMTP_HOST, SMTP_USER, SMTP_PASSWORD, MAIL_FROM and CONTACT_NOTIFICATION_TO.');
   }
   return config;
+}
+
+export function validateDatabaseTarget(config) {
+  if (!config.MONGODB_EXPECTED_DATABASE) {
+    if (config.NODE_ENV === 'production') {
+      throw new ConfigurationError('Production startup requires MONGODB_EXPECTED_DATABASE.');
+    }
+    return;
+  }
+
+  // A driver can fall back to a database when no path was specified.
+  const hasDatabasePath = /^mongodb(?:\+srv)?:\/\/[^/?]+\/[^/?]+(?:\?|$)/.test(config.MONGODB_URI);
+  let options;
+  try {
+    options = new mongoose.mongo.MongoClient(config.MONGODB_URI).options;
+  } catch {
+    throw new ConfigurationError('MONGODB_URI is invalid.');
+  }
+  if (!hasDatabasePath || options.dbName !== config.MONGODB_EXPECTED_DATABASE) {
+    throw new ConfigurationError('MONGODB_URI must explicitly select MONGODB_EXPECTED_DATABASE.');
+  }
+  // The driver translates some URI flags into Node TLS options during parsing.
+  if (config.NODE_ENV === 'production' && (!options.tls || options.rejectUnauthorized === false
+      || options.checkServerIdentity || options.tlsInsecure)) {
+    throw new ConfigurationError('Production MongoDB connections require TLS with certificate and hostname verification.');
+  }
 }

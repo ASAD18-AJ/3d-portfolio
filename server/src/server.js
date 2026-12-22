@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { createApp } from './app.js';
-import { ConfigurationError, loadEnv, validateRuntimeConfig } from './config/env.js';
+import { ConfigurationError, loadEnv, validateDatabaseTarget, validateRuntimeConfig } from './config/env.js';
 import { createDatabase } from './config/db.js';
 import { createLogger } from './config/logger.js';
 import { createContentRepository } from './modules/shared/repository.js';
@@ -10,6 +10,7 @@ import { createPrivatePersistence } from './config/persistence.js';
 
 export async function startServer({ config, logger, database, contentRepository, notifier }) {
   validateRuntimeConfig(config);
+  validateDatabaseTarget(config);
   let shuttingDown = false;
   const repository = contentRepository ?? (database.connection ? createContentRepository(database.connection) : undefined);
   const persistence = database.connection ? createPrivatePersistence({ connection: database.connection, config, logger, notifier }) : undefined;
@@ -21,19 +22,25 @@ export async function startServer({ config, logger, database, contentRepository,
 
   try {
     await database.connect();
+    if (config.MONGODB_EXPECTED_DATABASE && database.connection?.name !== config.MONGODB_EXPECTED_DATABASE) {
+      throw new ConfigurationError('Connected MongoDB database does not match MONGODB_EXPECTED_DATABASE.');
+    }
     if (persistence) {
       await repository.ensureIndexes();
       await persistence.ensureIndexes();
     }
     await new Promise((resolve, reject) => {
       server.once('error', reject);
-      server.listen(config.PORT, () => {
+      server.listen({ port: config.PORT, host: config.BIND_HOST }, () => {
         server.off('error', reject);
         resolve();
       });
     });
-  } catch {
+  } catch (error) {
     await database.disconnect().catch(() => {});
+    if (error instanceof ConfigurationError) throw error;
+    // Keep driver and startup details outside the error returned to callers.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error('Startup failed. Verify MongoDB availability and that PORT is available.');
   }
 

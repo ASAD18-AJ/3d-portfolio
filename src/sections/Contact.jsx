@@ -1,42 +1,52 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import TitleHeader from "../components/TitleHeader";
 import ContactExperience from "../components/ContactExperience";
-import emailjs from '@emailjs/browser';
+import { client } from "../public-api/usePortfolio";
+
+const ContactScene = React.memo(ContactExperience);
+const contactFields = ["name", "email", "message"];
+
+function contactProblem(error) {
+  if (error.status === 400) return "Check your name, email address and message, then try again.";
+  if (error.status === 429) return "Too many messages have been sent. Please wait before trying again.";
+  return "We could not confirm receipt of your message. Your text is still here. Please wait before trying again.";
+}
 
 const Contact = () => {
-  const formRef = useRef(null);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  }); 
-
+  const request = useRef(null);
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
-  const handleChange = (e) => {
-    const {name, value} = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-  }
+  useEffect(() => () => request.current?.abort(), []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+    if (request.current) return;
+    const form = e.currentTarget;
+    const fields = new FormData(form);
+    const body = Object.fromEntries([...contactFields, 'website'].map((key) => [key, String(fields.get(key) ?? '').trim()]));
+    if (contactFields.some((key) => !body[key])) {
+      setFeedback({ error: true, message: "Enter your name, email address and message." });
+      return;
+    }
+    const controller = new AbortController();
+    request.current = controller;
     setLoading(true);
+    setFeedback(null);
     try {
-      await emailjs.sendForm(
-        import.meta.env.VITE_APP_EMAILJS_SERVICES_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
-        formRef.current,
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY,
-      )
-      setFormData({ name: '', email: '', message: ''});
+      const accepted = await client().contact(body, controller.signal);
+      if (!controller.signal.aborted) {
+        form.reset();
+        setFeedback({ message: accepted.message });
+      }
     } catch (error) {
-      console.log('EMAILJS ERROR,', error)
+      if (!controller.signal.aborted) {
+        const fields = error.status === 400 && Array.isArray(error.details) ? error.details.map(({ field }) => field) : [];
+        setFeedback({ error: true, message: contactProblem(error), fields });
+      }
     } finally {
-      setLoading(false);
+      if (request.current === controller) request.current = null;
+      if (!controller.signal.aborted) setLoading(false);
     }
   };
   return (
@@ -46,21 +56,14 @@ const Contact = () => {
           title="Get In Touch With Me"
           sub="📅 Contact Information"
         />
-        {/* <div className="mt-16">
-                <p className='text-center'>
-                    Feel free to reach out for collaborations, questions, or just to say hello!
-                </p>
-                <p className='text-center mt-4'>
-                    Email: contact@example.com
-                </p>
-            </div> */}
         <div className="mt-16 grid-12-cols">
           <div className="xl:col-span-5">
             <div className="flex-center card-border rounded-xl p-10">
               <form
-                  onSubmit={handleSubmit}
+                onSubmit={handleSubmit}
+                onChange={() => { if (feedback) setFeedback(null); }}
                 className="w-full flex flex-col gap-7"
-                ref={formRef}
+                aria-busy={loading}
               >
                 <div >
                   <label htmlFor="name">Name</label>
@@ -69,8 +72,10 @@ const Contact = () => {
                     id="name"
                     name="name"
                     placeholder="Your name"
-                      value={formData.name}
-                      onChange={handleChange}
+                    autoComplete="name"
+                    maxLength={120}
+                    disabled={loading}
+                    aria-invalid={feedback?.fields?.includes('name') || undefined}
                     required
                   />
                 </div>
@@ -81,8 +86,10 @@ const Contact = () => {
                     name="email"
                     id="email"
                     placeholder="Your email address"
-                      value={formData.email}
-                      onChange={handleChange}
+                    autoComplete="email"
+                    maxLength={254}
+                    disabled={loading}
+                    aria-invalid={feedback?.fields?.includes('email') || undefined}
                     required
                   />
                 </div>
@@ -94,11 +101,17 @@ const Contact = () => {
                     name="message"
                     rows="5"
                     placeholder="Your message"
-                      value={formData.message}
-                      onChange={handleChange}
+                    maxLength={5000}
+                    disabled={loading}
+                    aria-invalid={feedback?.fields?.includes('message') || undefined}
                     required
                   ></textarea>
                 </div>
+                <div hidden>
+                  <label htmlFor="contact-website">Leave this field blank</label>
+                  <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" maxLength={200} />
+                </div>
+                {feedback && <p className="public-contact-feedback" role={feedback.error ? 'alert' : 'status'}>{feedback.message}</p>}
                 <button
                   type="submit"
                   disabled={loading}
@@ -116,7 +129,7 @@ const Contact = () => {
           </div>
           <div className="xl:col-span-7 min-h-96">
             <div className="w-full h-full bg-[#cd7c2e] hover:cursor-grab rounded-3xl overflow-hidden">
-              <ContactExperience />
+              <ContactScene />
             </div>
           </div>
         </div>
